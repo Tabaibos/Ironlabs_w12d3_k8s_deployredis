@@ -1,0 +1,55 @@
+kubectl apply -f redis-deployment.yaml
+deployment.apps/redis-deployment unchanged
+
+get deployments
+NAME               READY   UP-TO-DATE   AVAILABLE   AGE
+redis-deployment   1/1     1            1           77s
+
+get pods
+NAME                               READY   STATUS    RESTARTS   AGE
+redis-deployment-d5cb85bc6-59mdl   1/1     Running   0          109s
+
+
+get svc
+NAME            TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
+kubernetes      ClusterIP   10.96.0.1       <none>        443/TCP          40h
+redis-service   NodePort    10.100.78.108   <none>        6379:30079/TCP   90s
+
+
+kubectl run test-client --rm -it --image=redis:6.2 -- bash
+All commands and output from this session will be recorded in container logs, including credentials and sensitive information passed through the command prompt.
+If you don't see a command prompt, try pressing enter.
+root@test-client:/data# redis-cli -h redis-service ping
+PONG
+
+root@test-client:/data# redis-cli -h redis-service get mykey
+"HelloK8s"
+
+kubectl get nodes -o wide
+NAME       STATUS   ROLES           AGE   VERSION   INTERNAL-IP    EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION                     CONTAINER-RUNTIME
+minikube   Ready    control-plane   40h   v1.35.1   xxx.xxx.xxx.xxx   <none>        Debian GNU/Linux 12 (bookworm)   6.6.87.2-microsoft-standard-WSL2   docker://29.2.1
+
+
+jal98@PC2024Jalmeida:~/Ironlab_k8sdeployment_redis_w12d3$ kubectl get svc redis-service
+NAME            TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
+redis-service   NodePort   10.100.78.108   <none>        6379:30079/TCP   3m57s
+
+
+
+redis-cli -h xxx.xxx.xxx.xxx  -p 30079 ping
+PONG
+
+#after removal
+
+ kubectl delete -f redis-service.yaml
+service "redis-service" deleted from default namespace
+
+kubectl delete -f redis-deployment.yaml
+deployment.apps "redis-deployment" deleted from default namespace
+
+kubectl get pods
+No resources found in default namespace.
+
+kubectl get svc
+NAME         TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)   AGE
+kubernetes   ClusterIP   10.96.0.1    <none>        443/TCP   40h
